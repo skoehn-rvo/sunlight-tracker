@@ -15,9 +15,9 @@ struct SunStats {
     /// Day length change vs most recent solstice (positive = longer today, negative = shorter).
     let minutesChangeSinceSolstice: Double
     /// Sunrise change vs most recent solstice in minutes (positive = earlier today, negative = later today).
-    let minutesSunriseChangeVsSolstice: Int
+    let minutesSunriseChangeVsSolstice: Double
     /// Sunset change vs most recent solstice in minutes (positive = later today, negative = earlier today).
-    let minutesSunsetChangeVsSolstice: Int
+    let minutesSunsetChangeVsSolstice: Double
     /// "Winter Solstice" or "Summer Solstice" — whichever happened more recently.
     let recentSolsticeLabel: String
     /// Next key day name: "Spring Equinox", "Summer Solstice", "Fall Equinox", or "Winter Solstice".
@@ -233,14 +233,14 @@ final class SunlightService: ObservableObject {
     }
 
     /// Time of day in minutes from midnight (local).
-    private func minutesFromMidnight(_ date: Date) -> Int {
+    private func minutesFromMidnight(_ date: Date) -> Double {
         let h = calendar.component(.hour, from: date)
         let m = calendar.component(.minute, from: date)
-        return h * 60 + m
+        return Double(h * 60 + m)
     }
 
     /// (sunrise change vs solstice in min: positive = earlier today, sunset change vs solstice in min: positive = later today).
-    private func sunriseSunsetChangeVsSolstice(today: DayData, solstice: DayData) -> (Int, Int) {
+    private func sunriseSunsetChangeVsSolstice(today: DayData, solstice: DayData) -> (Double, Double) {
         let todayRise = minutesFromMidnight(today.sunrise)
         let todaySet = minutesFromMidnight(today.sunset)
         let solsticeRise = minutesFromMidnight(solstice.sunrise)

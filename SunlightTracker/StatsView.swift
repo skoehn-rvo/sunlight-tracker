@@ -91,7 +91,12 @@ struct StatsView: View {
     }
 
     private func dayLengthSection(stats: SunStats) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
+        let yesterdayMinutes = stats.dayLengthMinutes - stats.minutesChangeFromYesterday
+        let yesterdayHours = Int(yesterdayMinutes / 60)
+        let todayHours = Int(stats.dayLengthMinutes / 60)
+        let crossedHourOnIncrease = stats.minutesChangeFromYesterday > 0 && todayHours > yesterdayHours
+
+        return VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .firstTextBaseline, spacing: 4) {
                 Text("Today's day length in")
                     .font(.subheadline)
@@ -111,6 +116,15 @@ struct StatsView: View {
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
             }
+            if crossedHourOnIncrease {
+                Text("\(todayHours) Hours of Daylight!")
+                    .font(.subheadline)
+                    .fontWeight(.semibold)
+                    .foregroundStyle(Color(white: 0.15))
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 6)
+                    .background(Color.orange, in: Capsule())
+                }
         }
     }
 
@@ -249,23 +263,25 @@ struct StatsView: View {
         }
     }
 
-    private func sunriseChangeVsSolsticeText(_ minutes: Int) -> String {
+    private func sunriseChangeVsSolsticeText(_ minutes: Double) -> String {
         let absMin = abs(minutes)
+        let formatted = formattedMinutes(absMin)
         if minutes > 0 {
-            return "+\(absMin) min earlier sunrise"
+            return "+\(formatted) earlier sunrise"
         } else if minutes < 0 {
-            return "-\(absMin) min later sunrise"
+            return "-\(formatted) later sunrise"
         } else {
             return "Same sunrise time as winter solstice"
         }
     }
 
-    private func sunsetChangeVsSolsticeText(_ minutes: Int) -> String {
+    private func sunsetChangeVsSolsticeText(_ minutes: Double) -> String {
         let absMin = abs(minutes)
+        let formatted = formattedMinutes(absMin)
         if minutes > 0 {
-            return "+\(absMin) min later sunset"
+            return "+\(formatted) later sunset"
         } else if minutes < 0 {
-            return "-\(absMin) min earlier sunset"
+            return "-\(formatted) earlier sunset"
         } else {
             return "Same sunset time as winter solstice"
         }
